@@ -5,6 +5,30 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) · [Semantic Ve
 
 ---
 
+## 1.2.3 — 2026-11-29
+
+### Corregido (ES)
+- **Reiniciar el módulo ya no borra la configuración.** Al pulsar «Reiniciar» (o desinstalar y volver a instalar), la instalación volvía a poner los valores por defecto: las claves de Cloudflare quedaban vacías y la protección, apagada. Ahora solo se crean los ajustes que no existen; los que ya tenías se conservan.
+- Sin cambios de base de datos ni de hooks. `upgrade/upgrade-1.2.3.php` no hace nada: está porque cada versión lleva el suyo.
+
+### Fixed (EN)
+- **Resetting the module no longer wipes its settings.** Clicking "Reset" (or uninstalling and installing again) put the defaults back: the Cloudflare keys were emptied and protection was switched off. Now only missing settings are created; the ones you already had are kept.
+- No database or hook changes. `upgrade/upgrade-1.2.3.php` does nothing: it is there because every version has one.
+
+---
+
+## 1.2.2 — 2026-11-29
+
+### Cambiado (ES)
+- **Compatible con PrestaShop 9.2.1.** La 1.2.1 declaraba como máximo la 9.2.0 y PrestaShop 9.2.1 no la dejaba instalar («La versión del módulo no es compatible con tu versión de PrestaShop»). Probado en 9.2.1 con los formularios de contacto, inicio de sesión, registro y proceso de compra, y en 8.2.
+- Sin cambios de funcionamiento, base de datos, hooks ni configuración. `upgrade/upgrade-1.2.2.php` no hace nada: está porque cada versión lleva el suyo.
+
+### Changed (EN)
+- **Compatible with PrestaShop 9.2.1.** 1.2.1 declared 9.2.0 as its maximum and PrestaShop 9.2.1 refused to install it ("The module version is not compatible with your PrestaShop version"). Tested on 9.2.1 with the contact, login, registration and checkout forms, and on 8.2.
+- No changes to behaviour, database, hooks or settings. `upgrade/upgrade-1.2.2.php` does nothing: it is there because every version has one.
+
+---
+
 ## 1.2.1 — 2026-10-25
 
 ### Cambiado (ES)

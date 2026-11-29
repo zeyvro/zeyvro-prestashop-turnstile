@@ -62,10 +62,10 @@ class Zeyvro_Turnstile extends Module
     {
         $this->name = 'zeyvro_turnstile';
         $this->tab = 'front_office_features';
-        $this->version = '1.2.1';
+        $this->version = '1.2.3';
         $this->author = 'Zeyvro';
         $this->need_instance = 0;
-        $this->ps_versions_compliancy = ['min' => '8.0.0', 'max' => '9.2.0'];
+        $this->ps_versions_compliancy = ['min' => '8.0.0', 'max' => '9.2.1'];
         $this->bootstrap = true;
 
         parent::__construct();
@@ -188,11 +188,26 @@ class Zeyvro_Turnstile extends Module
             'ZEYVRO_TURNSTILE_FORM_PRESTABLOG' => 1,
             'ZEYVRO_TURNSTILE_FORM_EMAILALERTS' => 1,
         ];
+        // v1.2.3 — §3: la configuración sobrevive al Reset (desinstalar + instalar). Solo se escribe el valor por
+        // defecto de las claves que aún no existen; las claves de Cloudflare y los ajustes del cliente no se tocan.
         foreach ($defaults as $k => $v) {
-            Configuration::updateValue($k, $v);
+            if (!$this->turnstileConfigExists($k)) {
+                Configuration::updateValue($k, $v);
+            }
         }
 
         return true;
+    }
+
+    /**
+     * v1.2.3 — ¿existe ya la clave en la tabla configuration, en cualquier tienda o grupo?
+     * Consulta directa: Configuration::hasKey() solo mira la caché del contexto actual.
+     */
+    private function turnstileConfigExists(string $key): bool
+    {
+        return (int) Db::getInstance()->getValue(
+            'SELECT COUNT(*) FROM `' . _DB_PREFIX_ . "configuration` WHERE `name` = '" . pSQL($key) . "'"
+        ) > 0;
     }
 
     public function getContent()
