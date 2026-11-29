@@ -5,6 +5,18 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) · [Semantic Ve
 
 ---
 
+## 1.2.2 — 2026-11-29
+
+### Cambiado (ES)
+- **Compatible con PrestaShop 9.2.1.** La 1.2.1 declaraba como máximo la 9.2.0 y PrestaShop 9.2.1 no la dejaba instalar («La versión del módulo no es compatible con tu versión de PrestaShop»). Probado en 9.2.1 con los formularios de contacto, inicio de sesión, registro y proceso de compra, y en 8.2.
+- Sin cambios de funcionamiento, base de datos, hooks ni configuración. `upgrade/upgrade-1.2.2.php` no hace nada: está porque cada versión lleva el suyo.
+
+### Changed (EN)
+- **Compatible with PrestaShop 9.2.1.** 1.2.1 declared 9.2.0 as its maximum and PrestaShop 9.2.1 refused to install it ("The module version is not compatible with your PrestaShop version"). Tested on 9.2.1 with the contact, login, registration and checkout forms, and on 8.2.
+- No changes to behaviour, database, hooks or settings. `upgrade/upgrade-1.2.2.php` does nothing: it is there because every version has one.
+
+---
+
 ## 1.2.1 — 2026-10-25
 
 ### Cambiado (ES)
