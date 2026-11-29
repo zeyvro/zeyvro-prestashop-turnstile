@@ -5,6 +5,18 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) · [Semantic Ve
 
 ---
 
+## 1.2.3 — 2026-11-29
+
+### Corregido (ES)
+- **Reiniciar el módulo ya no borra la configuración.** Al pulsar «Reiniciar» (o desinstalar y volver a instalar), la instalación volvía a poner los valores por defecto: las claves de Cloudflare quedaban vacías y la protección, apagada. Ahora solo se crean los ajustes que no existen; los que ya tenías se conservan.
+- Sin cambios de base de datos ni de hooks. `upgrade/upgrade-1.2.3.php` no hace nada: está porque cada versión lleva el suyo.
+
+### Fixed (EN)
+- **Resetting the module no longer wipes its settings.** Clicking "Reset" (or uninstalling and installing again) put the defaults back: the Cloudflare keys were emptied and protection was switched off. Now only missing settings are created; the ones you already had are kept.
+- No database or hook changes. `upgrade/upgrade-1.2.3.php` does nothing: it is there because every version has one.
+
+---
+
 ## 1.2.2 — 2026-11-29
 
 ### Cambiado (ES)
