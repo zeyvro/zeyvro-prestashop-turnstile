@@ -5,6 +5,18 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) · [Semantic Ve
 
 ---
 
+## 1.2.4 — 2026-12-02
+
+### Corregido (ES)
+- **Compatibilidad con PrestaShop 9:** la comprobación de si prestablog y ps_emailalerts están instalados y activos ya no usa `Module::isInstalled()` ni `Module::isEnabled()`, que PrestaShop marca como obsoletos (avisos del Validator). Mismo resultado: se mira el módulo y su fila en la tienda actual.
+- Sin cambios de base de datos ni de hooks. `upgrade/upgrade-1.2.4.php` no hace nada: está porque cada versión lleva el suyo.
+
+### Fixed (EN)
+- **PrestaShop 9 compatibility:** checking whether prestablog and ps_emailalerts are installed and enabled no longer uses `Module::isInstalled()` or `Module::isEnabled()`, which PrestaShop marks as deprecated (Validator notices). Same result: the module and its row for the current shop are checked.
+- No database or hook changes. `upgrade/upgrade-1.2.4.php` does nothing: it is there because every version has one.
+
+---
+
 ## 1.2.3 — 2026-11-29
 
 ### Corregido (ES)

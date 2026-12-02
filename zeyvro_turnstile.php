@@ -62,7 +62,7 @@ class Zeyvro_Turnstile extends Module
     {
         $this->name = 'zeyvro_turnstile';
         $this->tab = 'front_office_features';
-        $this->version = '1.2.3';
+        $this->version = '1.2.4';
         $this->author = 'Zeyvro';
         $this->need_instance = 0;
         $this->ps_versions_compliancy = ['min' => '8.0.0', 'max' => '9.2.1'];
@@ -366,7 +366,31 @@ class Zeyvro_Turnstile extends Module
             return true;
         }
 
-        return Module::isInstalled($modules[$form]) && Module::isEnabled($modules[$form]);
+        return $this->isModuleActive($modules[$form]);
+    }
+
+    /**
+     * Módulo instalado y activo en la tienda del contexto.
+     * Sustituye a las comprobaciones obsoletas de la clase Module (isInstalled e isEnabled): mismo resultado,
+     * con Module::getModuleIdByName() (módulo instalado) y la fila de module_shop de la tienda.
+     * Tienda: la del contexto de PrestaShop; en contexto de varias tiendas (sin id), la tienda por defecto.
+     */
+    private function isModuleActive(string $name): bool
+    {
+        $idModule = (int) Module::getModuleIdByName($name);
+        if ($idModule <= 0) {
+            return false;
+        }
+
+        $idShop = (int) Shop::getContextShopID();
+        if ($idShop <= 0) {
+            $idShop = (int) Configuration::get('PS_SHOP_DEFAULT');
+        }
+
+        return (bool) Db::getInstance()->getValue(
+            'SELECT `id_module` FROM `' . _DB_PREFIX_ . 'module_shop` WHERE `id_module` = ' . $idModule
+            . ' AND `id_shop` = ' . $idShop
+        );
     }
 
     /**
