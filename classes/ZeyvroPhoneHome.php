@@ -15,9 +15,11 @@ if (!defined('_PS_VERSION_')) {
  *
  * Canon en modulos-prestashop/_shared/; se copia tal cual en classes/ de cada módulo gratis.
  * - Nada se envía si el comerciante no marca la casilla y guarda.
- * - Al marcar: POST firmado (HMAC-SHA256) a zeyvro.com con dominio, nombre de tienda, correo,
- *   versión del módulo, PrestaShop, PHP e idioma, más un token aleatorio de esta instalación.
- * - Al desmarcar: DELETE firmado con el mismo token; el servidor borra el registro.
+ * - Al marcar: POST a zeyvro.com con dominio, nombre de tienda, correo, versión del módulo,
+ *   PrestaShop, PHP e idioma, más un token aleatorio de esta instalación. zeyvro.com manda un
+ *   correo de confirmación (doble opt-in) y solo guarda la suscripción cuando se confirma.
+ * - Al desmarcar: DELETE con el mismo token; el servidor borra el registro.
+ * - Sin firma ni clave: el mismo código sirve para el ZIP de GitHub y el de zeyvro.com.
  * - Sin red: guarda el estado y reintenta como mucho una vez por hora al abrir la configuración.
  * - No toca la función del módulo ni se engancha a ningún hook.
  */
@@ -106,7 +108,7 @@ if (!class_exists('ZeyvroPhoneHome', false)) {
                     $this->setCfg('REVOKE_PENDING', 0);
                     if ($this->send('POST')) {
                         $this->setCfg('SENT', 1);
-                        $out['confirmations'][] = $this->l('Thank you. You will receive news about new versions by email.');
+                        $out['confirmations'][] = $this->l('We have sent you an email to confirm the subscription.');
                     } else {
                         $this->setCfg('LAST_TRY', time());
                         $out['errors'][] = $this->l('Your choice was saved but zeyvro.com could not be reached. It will be retried automatically.');
@@ -153,26 +155,6 @@ if (!class_exists('ZeyvroPhoneHome', false)) {
             }
         }
 
-        /**
-         * Clave HMAC: constante ZEYVRO_PHONEHOME_KEY o fichero classes/zeyvro_phonehome_key.php
-         * (fuera del repositorio público; se empaqueta solo en el ZIP).
-         */
-        private function getKey()
-        {
-            if (defined('ZEYVRO_PHONEHOME_KEY') && is_string(ZEYVRO_PHONEHOME_KEY) && strlen(ZEYVRO_PHONEHOME_KEY) >= 32) {
-                return ZEYVRO_PHONEHOME_KEY;
-            }
-            $file = dirname(__FILE__) . '/zeyvro_phonehome_key.php';
-            if (is_file($file)) {
-                $k = include $file;
-                if (is_string($k) && strlen($k) >= 32) {
-                    return $k;
-                }
-            }
-
-            return '';
-        }
-
         private function endpoint()
         {
             return defined('ZEYVRO_PHONEHOME_URL') ? (string) ZEYVRO_PHONEHOME_URL : self::ENDPOINT;
@@ -209,13 +191,10 @@ if (!class_exists('ZeyvroPhoneHome', false)) {
          */
         private function send($method)
         {
-            $key = $this->getKey();
-            if ($key === '' || !function_exists('curl_init')) {
+            if (!function_exists('curl_init')) {
                 return false;
             }
             $body = json_encode($this->payload($method));
-            $ts = (string) time();
-            $sig = hash_hmac('sha256', $ts . '.' . $body, $key);
 
             $ch = curl_init($this->endpoint());
             curl_setopt_array($ch, [
@@ -226,8 +205,6 @@ if (!class_exists('ZeyvroPhoneHome', false)) {
                 CURLOPT_TIMEOUT => 5,
                 CURLOPT_HTTPHEADER => [
                     'Content-Type: application/json',
-                    'X-Zeyvro-Timestamp: ' . $ts,
-                    'X-Zeyvro-Signature: ' . $sig,
                 ],
             ]);
             $resp = curl_exec($ch);
@@ -289,7 +266,7 @@ if (!class_exists('ZeyvroPhoneHome', false)) {
             return [
                 'You do not have permission to edit this.',
                 'Please enter a valid email address.',
-                'Thank you. You will receive news about new versions by email.',
+                'We have sent you an email to confirm the subscription.',
                 'Your choice was saved but zeyvro.com could not be reached. It will be retried automatically.',
                 'Consent withdrawn. Your data has been deleted from zeyvro.com.',
                 'Consent withdrawn. zeyvro.com could not be reached; the deletion will be retried automatically.',

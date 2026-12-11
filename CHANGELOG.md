@@ -5,6 +5,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) · [Semantic Ve
 
 ---
 
+## 1.2.6 — 2026-12-11
+
+### Cambiado (ES)
+- **Aviso de instalación sin clave y con doble opt-in.** El aviso ya no firma con clave HMAC, así que funciona igual en el ZIP de GitHub y en el de zeyvro.com. Al marcar la casilla y guardar, zeyvro.com envía un correo para confirmar la suscripción y solo la guarda cuando se pulsa el enlace. Mensaje nuevo tras guardar: «Te hemos enviado un correo para confirmar la suscripción.»
+- La función del módulo no cambia. `upgrade/upgrade-1.2.6.php` no migra nada.
+
+### Changed (EN)
+- **Install notice without key, with double opt-in.** The notice no longer signs with an HMAC key, so it works the same in the GitHub ZIP and the zeyvro.com ZIP. When the box is ticked and saved, zeyvro.com sends an email to confirm the subscription and only stores it once the link is clicked. New message after saving: "We have sent you an email to confirm the subscription."
+- The module's behaviour does not change. `upgrade/upgrade-1.2.6.php` migrates nothing.
+
 ## 1.2.5 — 2026-12-11
 
 ### Añadido (ES)
