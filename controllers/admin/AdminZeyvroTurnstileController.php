@@ -174,6 +174,12 @@ class AdminZeyvroTurnstileController extends ModuleAdminController
         $tplDir = _PS_MODULE_DIR_ . 'zeyvro_turnstile/views/templates/admin/';
         $this->context->smarty->addTemplateDir($tplDir);
 
+        // v1.2.5 — aviso de instalación de Zeyvro: solo con consentimiento expreso (casilla sin marcar por defecto).
+        $phoneHome = new ZeyvroPhoneHome($this->module, $this->context);
+        $phRes = $phoneHome->process((bool) $this->access('edit'));
+        $this->confirmations = array_merge($this->confirmations, $phRes['confirmations']);
+        $this->errors = array_merge($this->errors, $phRes['errors']);
+
         // v1.2.1 — aviso amarillo arriba mientras falte alguna clave (un aviso, no un error: así sale tras instalar); además dice si el módulo está activado.
         $missingKeys = [];
         if (!$this->keysPresent()) {
@@ -197,7 +203,8 @@ class AdminZeyvroTurnstileController extends ModuleAdminController
         // renderSettingsForm() returns HelperForm HTML (safe, PS-generated).
         $this->content = $this->context->smarty->fetch($tplDir . 'missing_keys.tpl')
             . $this->renderSettingsForm()
-            . $this->context->smarty->fetch($tplDir . 'settings.tpl');
+            . $this->context->smarty->fetch($tplDir . 'settings.tpl')
+            . $phoneHome->render();
 
         // parent::initContent() already assigned 'content' to Smarty with the empty string.
         // Re-assign now that $this->content is fully built.

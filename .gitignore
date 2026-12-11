@@ -34,3 +34,6 @@ vendor/
 composer.lock
 node_modules/
 package-lock.json
+
+# Clave HMAC del aviso de instalación: viaja en el ZIP, nunca en el repo
+classes/zeyvro_phonehome_key.php
