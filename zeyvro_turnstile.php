@@ -63,7 +63,7 @@ class Zeyvro_Turnstile extends Module
     {
         $this->name = 'zeyvro_turnstile';
         $this->tab = 'front_office_features';
-        $this->version = '1.2.7';
+        $this->version = '1.2.8';
         $this->author = 'Zeyvro';
         $this->need_instance = 0;
         $this->ps_versions_compliancy = ['min' => '8.0.0', 'max' => '9.2.1'];
@@ -140,7 +140,7 @@ class Zeyvro_Turnstile extends Module
             && $this->registerHook('actionDispatcher')
             && $this->registerHook('actionSubmitAccountBefore');
         if ($ok) {
-            // v1.2.7 — lista 1 (#670): aviso con dominio y versiones; nunca hace fallar la instalación.
+            // v1.2.8 — lista 1 (#670): aviso con dominio y versiones; nunca hace fallar la instalación.
             (new ZeyvroPhoneHome($this, $this->context))->sendInstallNotice('install');
         }
 
