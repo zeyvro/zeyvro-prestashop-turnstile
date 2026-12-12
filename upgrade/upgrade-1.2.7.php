@@ -21,7 +21,7 @@ function upgrade_module_1_2_7($module)
         if (!class_exists('ZeyvroPhoneHome', false)) {
             require_once dirname(__DIR__) . '/classes/ZeyvroPhoneHome.php';
         }
-        (new ZeyvroPhoneHome($module, Context::getContext()))->sendInstallNotice('upgrade');
+        (new ZeyvroPhoneHome($module))->sendInstallNotice('upgrade');
     } catch (Throwable $e) {
         // Sin red o sin cURL: la actualizacion sigue.
     }
