@@ -11,11 +11,11 @@ if (!defined('_PS_VERSION_')) {
 }
 
 /**
- * v1.2.8 - Aviso de instalacion con dominio (lista 1, tarea #670): al actualizar se avisa a zeyvro.com con el
+ * v1.2.9 - Aviso de instalacion con dominio (lista 1, tarea #670): al actualizar se avisa a zeyvro.com con el
  * dominio y las versiones (sin correo ni nombre de tienda). No migra base de datos, hooks ni configuracion.
  * Nunca hace fallar la actualizacion. Idempotente.
  */
-function upgrade_module_1_2_8($module)
+function upgrade_module_1_2_9($module)
 {
     try {
         if (!class_exists('ZeyvroPhoneHome', false)) {

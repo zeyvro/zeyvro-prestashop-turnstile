@@ -175,6 +175,11 @@ class AdminZeyvroTurnstileController extends ModuleAdminController
         $this->context->smarty->addTemplateDir($tplDir);
 
         // v1.2.5 — aviso de instalación de Zeyvro: solo con consentimiento expreso (casilla sin marcar por defecto).
+        // v1.2.9 — con el OPcache de PROD, tras subir el ZIP el .php principal viejo puede seguir en caché sin su
+        // require_once: el controlador carga la clase él mismo (smoke 2026-12-12: HTTP 500 ClassNotFound al actualizar).
+        if (!class_exists('ZeyvroPhoneHome', false)) {
+            require_once dirname(__DIR__, 2) . '/classes/ZeyvroPhoneHome.php';
+        }
         $phoneHome = new ZeyvroPhoneHome($this->module, $this->context);
         $phRes = $phoneHome->process((bool) $this->access('edit'));
         $this->confirmations = array_merge($this->confirmations, $phRes['confirmations']);

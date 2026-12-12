@@ -5,15 +5,17 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) · [Semantic Ve
 
 ---
 
-## 1.2.8 — 2026-12-12
+## 1.2.9 — 2026-12-12
 
 ### Cambiado (ES)
 - **Aviso de instalación con el dominio.** Al instalar o actualizar, el módulo avisa a zeyvro.com con el dominio de la tienda, la versión del módulo y las de PrestaShop y PHP. Sin correo ni nombre de tienda. El texto de la configuración lo explica. La casilla de novedades por correo (con doble opt-in) sigue igual.
-- `upgrade/upgrade-1.2.8.php` solo manda el aviso; no migra nada.
+- Corregido: al actualizar desde versiones anteriores con el OPcache activo, la pantalla del módulo podía dar error 500 (clase ZeyvroPhoneHome no encontrada). El controlador carga la clase él mismo.
+- `upgrade/upgrade-1.2.9.php` solo manda el aviso; no migra nada.
 
 ### Changed (EN)
 - **Install notice with the domain.** On install or update, the module tells zeyvro.com the shop domain, the module version and the PrestaShop and PHP versions. No email or shop name. The settings text explains it. The email news checkbox (double opt-in) is unchanged.
-- `upgrade/upgrade-1.2.8.php` only sends the notice; it migrates nothing.
+- Fixed: when updating from older versions with OPcache on, the module page could return error 500 (class ZeyvroPhoneHome not found). The controller loads the class itself.
+- `upgrade/upgrade-1.2.9.php` only sends the notice; it migrates nothing.
 
 ## 1.2.6 — 2026-12-11
 
