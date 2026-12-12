@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Zeyvro PrestaShop Module
  *
@@ -11,10 +12,13 @@ if (!defined('_PS_VERSION_')) {
 }
 
 /*
- * ZeyvroPhoneHome — aviso de instalación con consentimiento (opt-in RGPD/LSSI).
+ * ZeyvroPhoneHome — dos listas (Alex, 2026-12-12, tarea #670).
  *
- * Canon en modulos-prestashop/_shared/; se copia tal cual en classes/ de cada módulo gratis.
- * - Nada se envía si el comerciante no marca la casilla y guarda.
+ * Canon en modulos-prestashop/_shared/; se copia tal cual en classes/ de cada módulo (no en los de Addons).
+ * - Lista 1, aviso técnico: al instalar o actualizar, sendInstallNotice() manda a zeyvro.com SOLO el dominio,
+ *   la versión del módulo y las de PrestaShop y PHP. Sin correo ni nombre de tienda. Interés legítimo,
+ *   solo estadística. Nunca hace fallar la instalación; no avisa desde dominios locales o de pruebas.
+ * - Lista 2, con permiso: el correo y la tienda solo se envían si el comerciante marca la casilla y guarda.
  * - Al marcar: POST a zeyvro.com con dominio, nombre de tienda, correo, versión del módulo,
  *   PrestaShop, PHP e idioma, más un token aleatorio de esta instalación. zeyvro.com manda un
  *   correo de confirmación (doble opt-in) y solo guarda la suscripción cuando se confirma.
@@ -26,12 +30,12 @@ if (!defined('_PS_VERSION_')) {
 if (!class_exists('ZeyvroPhoneHome', false)) {
     class ZeyvroPhoneHome
     {
-        const ENDPOINT = 'https://zeyvro.com/wp-json/zeyvro/v1/instalacion';
-        const PRIVACY_ES = 'https://zeyvro.com/politica-de-privacidad/';
-        const PRIVACY_EN = 'https://zeyvro.com/en/privacy-policy/';
-        const SUBMIT = 'submitZeyvroPhoneHome';
-        const RETRY_SECONDS = 3600;
-        const SRC = 'zeyvrophonehome';
+        public const ENDPOINT = 'https://zeyvro.com/wp-json/zeyvro/v1/instalacion';
+        public const PRIVACY_ES = 'https://zeyvro.com/politica-de-privacidad/';
+        public const PRIVACY_EN = 'https://zeyvro.com/en/privacy-policy/';
+        public const SUBMIT = 'submitZeyvroPhoneHome';
+        public const RETRY_SECONDS = 3600;
+        public const SRC = 'zeyvrophonehome';
 
         /** @var Module */
         private $module;
@@ -155,6 +159,76 @@ if (!class_exists('ZeyvroPhoneHome', false)) {
             }
         }
 
+        /**
+         * Lista 1: aviso técnico de instalación o actualización. Solo dominio y versiones.
+         * Espera como mucho 3 s y nunca hace fallar la instalación.
+         *
+         * @param string $event install o upgrade
+         *
+         * @return bool true si zeyvro.com respondió {ok:true}
+         */
+        public function sendInstallNotice($event = 'install')
+        {
+            try {
+                if (!function_exists('curl_init')) {
+                    return false;
+                }
+                $domain = strtolower((string) Tools::getShopDomainSsl());
+                if (!self::isPublicDomain($domain)) {
+                    return false;
+                }
+                $body = json_encode([
+                    'accion' => 'aviso',
+                    'evento' => $event === 'upgrade' ? 'upgrade' : 'install',
+                    'modulo' => (string) $this->module->name,
+                    'dominio' => $domain,
+                    'version_modulo' => (string) $this->module->version,
+                    'ps_version' => (string) _PS_VERSION_,
+                    'php_version' => PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION . '.' . PHP_RELEASE_VERSION,
+                ]);
+                $ch = curl_init($this->endpoint());
+                curl_setopt_array($ch, [
+                    CURLOPT_POST => true,
+                    CURLOPT_POSTFIELDS => $body,
+                    CURLOPT_RETURNTRANSFER => true,
+                    CURLOPT_CONNECTTIMEOUT => 2,
+                    CURLOPT_TIMEOUT => 3,
+                    CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
+                ]);
+                $resp = curl_exec($ch);
+                $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+                curl_close($ch);
+                $json = is_string($resp) ? json_decode($resp, true) : null;
+
+                return $code === 200 && is_array($json) && !empty($json['ok']);
+            } catch (Throwable $e) {
+                return false;
+            }
+        }
+
+        /**
+         * ¿Dominio público? Fuera: vacío, localhost, IPs, sin punto y los de pruebas (.test, .local, .localhost,
+         * .example, .invalid). Así las pruebas en Docker no llenan la lista 1.
+         *
+         * @param string $domain
+         *
+         * @return bool
+         */
+        public static function isPublicDomain($domain)
+        {
+            $host = strtolower((string) preg_replace('/:\d+$/', '', (string) $domain));
+            if ($host === '' || strpos($host, '.') === false || filter_var($host, FILTER_VALIDATE_IP)) {
+                return false;
+            }
+            foreach (['.test', '.local', '.localhost', '.example', '.invalid', '.internal'] as $suffix) {
+                if (substr($host, -strlen($suffix)) === $suffix) {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
         private function endpoint()
         {
             return defined('ZEYVRO_PHONEHOME_URL') ? (string) ZEYVRO_PHONEHOME_URL : self::ENDPOINT;
@@ -245,8 +319,8 @@ if (!class_exists('ZeyvroPhoneHome', false)) {
             $h .= '<div class="form-group"><label class="control-label col-lg-3" for="' . $id . '_email">' . $e($this->l('Email')) . '</label>';
             $h .= '<div class="col-lg-6"><input type="email" name="zvph_email" id="' . $id . '_email" value="' . $e($email) . '" maxlength="190"></div></div>';
             $h .= '<div class="form-group"><div class="col-lg-9 col-lg-offset-3"><p class="help-block">';
-            $h .= $e($this->l('If you tick this box and save, this module sends to zeyvro.com your shop domain, shop name, this email, the module version and your PrestaShop and PHP versions, only to tell you about new versions and news of Zeyvro modules. Nothing is sent if the box is not ticked. Untick it and save at any time to withdraw consent and delete your record.'));
-            $h .= '</p><p class="help-block">' . $e($this->l('Controller: Zeyvro (zeyvro.com). Legal basis: your consent (GDPR art. 6.1.a). More information and your rights in the')) . ' ';
+            $h .= $e($this->l('When the module is installed or updated, it sends to zeyvro.com your shop domain, the module version and your PrestaShop and PHP versions, to know where our modules are used and which versions to support. No email or personal data is sent in this notice. If you tick this box and save, it also sends your shop name and this email, only to tell you about new versions and news of Zeyvro modules. Untick it and save at any time to withdraw consent and delete your email.'));
+            $h .= '</p><p class="help-block">' . $e($this->l('Controller: Zeyvro (zeyvro.com). Install notice: legitimate interest (GDPR art. 6.1.f); you can object by writing to admin@zeyvro.com. Email: your consent (GDPR art. 6.1.a). More information and your rights in the')) . ' ';
             $h .= '<a href="' . $e($privacy) . '" target="_blank" rel="noopener noreferrer">' . $e($this->l('Privacy policy')) . '</a>.</p>';
             if ($consent && (int) $this->cfg('SENT') === 1) {
                 $h .= '<p class="help-block"><strong>' . $e($this->l('Subscribed with:')) . '</strong> ' . $e($email) . '</p>';
@@ -273,8 +347,8 @@ if (!class_exists('ZeyvroPhoneHome', false)) {
                 'Product news by email',
                 'Notify me by email about new versions and news',
                 'Email',
-                'If you tick this box and save, this module sends to zeyvro.com your shop domain, shop name, this email, the module version and your PrestaShop and PHP versions, only to tell you about new versions and news of Zeyvro modules. Nothing is sent if the box is not ticked. Untick it and save at any time to withdraw consent and delete your record.',
-                'Controller: Zeyvro (zeyvro.com). Legal basis: your consent (GDPR art. 6.1.a). More information and your rights in the',
+                'When the module is installed or updated, it sends to zeyvro.com your shop domain, the module version and your PrestaShop and PHP versions, to know where our modules are used and which versions to support. No email or personal data is sent in this notice. If you tick this box and save, it also sends your shop name and this email, only to tell you about new versions and news of Zeyvro modules. Untick it and save at any time to withdraw consent and delete your email.',
+                'Controller: Zeyvro (zeyvro.com). Install notice: legitimate interest (GDPR art. 6.1.f); you can object by writing to admin@zeyvro.com. Email: your consent (GDPR art. 6.1.a). More information and your rights in the',
                 'Privacy policy',
                 'Subscribed with:',
                 'Save',
