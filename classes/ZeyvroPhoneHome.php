@@ -1,5 +1,4 @@
 <?php
-
 /**
  * Zeyvro PrestaShop Module
  *
