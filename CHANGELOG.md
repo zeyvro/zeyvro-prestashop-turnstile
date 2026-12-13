@@ -5,6 +5,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) · [Semantic Ve
 
 ---
 
+## 1.3.0 - 2026-12-12
+
+### Corregido (ES)
+- Publicidad dinamica de Zeyvro en la pantalla del modulo (modulo gratis): panel con feed remoto de zeyvro.com y banner generico de reserva.
+- `upgrade/upgrade-1.3.0.php` invalida en OPcache solo los .php del módulo; no migra nada.
+
+### Fixed (EN)
+- Zeyvro dynamic advertising on the module screen (free module): panel with the zeyvro.com remote feed and a generic fallback banner.
+- `upgrade/upgrade-1.3.0.php` invalidates in OPcache only the module's .php files; it migrates nothing.
+
 ## 1.2.9 — 2026-12-12
 
 ### Cambiado (ES)

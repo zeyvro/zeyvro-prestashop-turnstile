@@ -209,7 +209,9 @@ class AdminZeyvroTurnstileController extends ModuleAdminController
         $this->content = $this->context->smarty->fetch($tplDir . 'missing_keys.tpl')
             . $this->renderSettingsForm()
             . $this->context->smarty->fetch($tplDir . 'settings.tpl')
-            . $phoneHome->render();
+            . $phoneHome->render()
+            // v1.3.0 — panel de publicidad dinamica de Zeyvro (modulo gratis): feed remoto con fallback generico.
+            . $this->module->renderZeyvroAds();
 
         // parent::initContent() already assigned 'content' to Smarty with the empty string.
         // Re-assign now that $this->content is fully built.
