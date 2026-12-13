@@ -10,6 +10,9 @@ if (!defined('_PS_VERSION_')) {
     exit;
 }
 
+/**
+ * @property Zeyvro_Turnstile $module
+ */
 class AdminZeyvroTurnstileController extends ModuleAdminController
 {
     public function __construct()
