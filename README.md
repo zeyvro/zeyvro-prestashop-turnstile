@@ -1,4 +1,4 @@
-# zeyvro_turnstile — Cloudflare Turnstile Anti-Spam
+# Zeyvro Turnstile - Free Cloudflare Turnstile Anti-Spam for PrestaShop 8 & 9
 
 ![Version](https://img.shields.io/badge/version-1.2.1-6C63FF)
 ![PrestaShop](https://img.shields.io/badge/PrestaShop-8.0%2B-00D9A3)
