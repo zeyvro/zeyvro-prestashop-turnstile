@@ -208,3 +208,10 @@ python C:\Dev\_ecosystem\scripts\build-module-zip.py zeyvro_turnstile --base "C:
 - **Una cifra concreta de eficacia (por ejemplo '850 -> 70' o '-92%') requiere aportar la consulta sobre una instalacion real.** El codigo da el mecanismo -- tabla de log con `success` y contador en el BO -- pero no una cifra: no esta respaldada por el codigo en abstracto, y tampoco es imposible de respaldar. Para sostenerla hace falta el `SELECT` sobre la tienda concreta y la fecha del corte.
 - Proteccion de otros formularios (registro, resenas): solo se engancha al de contacto.
 <!-- ZV-FICHA-MEDIDA:FIN -->
+
+<!-- zeyvro-links-2026-12 -->
+## Made by Zeyvro
+
+- Module page, screenshots and documentation: [https://zeyvro.com/en/modules/turnstile/](https://zeyvro.com/en/modules/turnstile/) · Español: [https://zeyvro.com/modulos/turnstile/](https://zeyvro.com/modulos/turnstile/)
+- PrestaShop fixes, audits and paid modules (SEO Redirect 301, Merchandiser, Smart Search): [zeyvro.com](https://zeyvro.com/)
+- Who builds and supports this module: [Alex, Zeyvro](https://zeyvro.com/en/about-alex/) · Support: hola@zeyvro.com
